@@ -39,30 +39,6 @@ flowchart LR
 
 ### Ablauf einer Anfrage
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant App as Kalender-App
-    participant V as Vercel (CDN + Funktion)
-    participant Q as Quell-Feeds
-
-    App->>V: GET /k/TOKEN.ics
-    alt Token falsch oder fehlt
-        V-->>App: 404 Not found
-    else Token korrekt
-        V->>Q: alle FEED_URLS parallel abrufen
-        Q-->>V: .ics-Dateien (einzelne dürfen scheitern)
-        Note over V: VTIMEZONE deduplizieren<br/>VEVENTs sammeln<br/>bei MODE=busy anonymisieren<br/>Zeilen falten (RFC 5545)
-        alt alle Feeds gescheitert
-            V-->>App: 502 All feeds failed
-        else mindestens ein Feed ok
-            V-->>App: 200 text/calendar
-        end
-    end
-```
-
-**Im Detail:**
-
 1. Die Kalender-App ruft `https://<projekt>.vercel.app/k/<TOKEN>.ics` ab. Ein Rewrite in
    `vercel.json` leitet das an `api/calendar.js` weiter.
 2. Stimmt der Token nicht, antwortet die Funktion mit **404** (es wird nicht verraten, dass es den Feed gibt).
@@ -106,18 +82,6 @@ sequenceDiagram
 ---
 
 ## Einrichtung
-
-```mermaid
-flowchart TD
-    S1["1. Repo auf GitHub (privat)"] --> S2["2. Vercel: Add New Project<br/>Repo importieren, Framework 'Other'"]
-    S2 --> S3["3. Umgebungsvariablen setzen<br/>FEED_URLS, TOKEN, MODE, CAL_NAME"]
-    S3 --> S4["4. Deploy"]
-    S4 --> S5["5. Link im Browser testen<br/>/k/TOKEN.ics"]
-    S5 --> S6{"Termine aller<br/>Quellen da?"}
-    S6 -- ja --> S7["6. Link weitergeben / abonnieren"]
-    S6 -- nein --> S8["Fehlersuche (siehe unten)"]
-    S8 --> S3
-```
 
 1. **Repo** privat auf GitHub halten.
 2. **Vercel** → *Add New Project* → Repo importieren, Framework **Other**.
